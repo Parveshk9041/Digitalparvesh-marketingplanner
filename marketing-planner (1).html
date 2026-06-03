@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduReach — Marketing Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #0D0F14;
+    --ink2:      #2A2D3A;
+    --muted:     #6B7191;
+    --border:    rgba(255,255,255,0.10);
+    --card-bg:   rgba(255,255,255,0.04);
+    --card-hov:  rgba(255,255,255,0.08);
+
+    --lime:   #C8F04C;
+    --lime2:  #A8D930;
+    --cyan:   #3FECEC;
+    --pink:   #FF6AB0;
+    --orange: #FF8C42;
+    --violet: #9B72FF;
+    --red:    #FF4E6A;
+    --green:  #3FFFB0;
+
+    --grad1: linear-gradient(135deg, #1a1c2e 0%, #0f1020 100%);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #0B0C18;
+    color: #E8EAF6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BACKGROUND ORBS ── */
+  .bg-orbs {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .orb {
+    position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.18;
+  }
+  .orb-1 { width: 600px; height: 600px; background: var(--violet); top: -180px; left: -150px; animation: drift1 14s ease-in-out infinite alternate; }
+  .orb-2 { width: 500px; height: 500px; background: var(--cyan);   bottom: -100px; right: -100px; animation: drift2 18s ease-in-out infinite alternate; }
+  .orb-3 { width: 350px; height: 350px; background: var(--lime);   top: 40%; left: 35%; animation: drift1 22s ease-in-out infinite alternate-reverse; }
+
+  @keyframes drift1 { from { transform: translate(0,0) scale(1); } to { transform: translate(40px,30px) scale(1.08); } }
+  @keyframes drift2 { from { transform: translate(0,0) scale(1); } to { transform: translate(-30px,40px) scale(1.05); } }
+
+  /* ── LAYOUT ── */
+  .shell {
+    position: relative; z-index: 1;
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 28px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 52px;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--lime), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .logo span { -webkit-text-fill-color: rgba(232,234,246,0.5); }
+  .badge {
+    font-size: 11px; font-weight: 500;
+    padding: 5px 14px; border-radius: 100px;
+    background: rgba(200,240,76,0.12);
+    color: var(--lime);
+    border: 1px solid rgba(200,240,76,0.25);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── HERO HEADLINE ── */
+  .hero {
+    text-align: center; margin-bottom: 60px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 62px);
+    font-weight: 800; line-height: 1.08;
+    letter-spacing: -2px;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--lime) 0%, var(--cyan) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    font-size: 17px; color: var(--muted);
+    max-width: 520px; margin: 0 auto; line-height: 1.7;
+  }
+
+  /* ── MAIN GRID ── */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 800px) { .main-grid { grid-template-columns: 1fr; } }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px;
+    backdrop-filter: blur(20px);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .card:hover { background: var(--card-hov); border-color: rgba(255,255,255,0.15); }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 28px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: ''; display: block;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--lime);
+    flex-shrink: 0;
+  }
+
+  /* ── INPUT GROUP ── */
+  .input-group { margin-bottom: 20px; }
+  .input-group:last-child { margin-bottom: 0; }
+
+  .input-label {
+    font-size: 13px; color: var(--muted);
+    margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .input-label strong {
+    font-size: 12px; font-weight: 500;
+    color: var(--lime); 
+    background: rgba(200,240,76,0.1);
+    padding: 2px 8px; border-radius: 6px;
+  }
+
+  .input-wrap {
+    display: flex; align-items: center;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .input-wrap:focus-within {
+    border-color: var(--lime);
+    background: rgba(200,240,76,0.05);
+    box-shadow: 0 0 0 3px rgba(200,240,76,0.10);
+  }
+
+  .input-icon {
+    padding: 0 14px;
+    font-size: 16px; color: var(--muted);
+    user-select: none;
+  }
+
+  .input-wrap input[type="number"] {
+    flex: 1;
+    background: transparent; border: none; outline: none;
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 600;
+    padding: 14px 0;
+    -moz-appearance: textfield;
+  }
+  .input-wrap input[type="number"]::-webkit-inner-spin-button,
+  .input-wrap input[type="number"]::-webkit-outer-spin-button { display: none; }
+
+  .input-suffix {
+    padding: 0 16px;
+    font-size: 13px; color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* ── SLIDER ── */
+  .slider-wrap { margin-top: 10px; }
+  input[type="range"] {
+    -webkit-appearance: none; width: 100%; height: 4px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.1);
+    outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--lime), var(--cyan));
+    border: 3px solid #0B0C18;
+    box-shadow: 0 0 10px rgba(200,240,76,0.5);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type="range"]::-moz-range-thumb {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--lime), var(--cyan));
+    border: 3px solid #0B0C18;
+    cursor: pointer;
+  }
+  .slider-labels {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: rgba(107,113,145,0.6);
+    margin-top: 5px;
+  }
+
+  /* ── RESULTS PANEL ── */
+  .results-card {
+    background: linear-gradient(135deg, rgba(200,240,76,0.08) 0%, rgba(63,236,236,0.08) 100%);
+    border: 1px solid rgba(200,240,76,0.2);
+    border-radius: 24px;
+    padding: 36px;
+    backdrop-filter: blur(20px);
+    margin-bottom: 28px;
+    position: relative; overflow: hidden;
+  }
+  .results-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(200,240,76,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(63,236,236,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .results-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--lime); margin-bottom: 32px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .results-title::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, rgba(200,240,76,0.3), transparent);
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  @media (max-width: 900px) { .results-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .results-grid { grid-template-columns: 1fr 1fr; gap: 12px; } }
+
+  .result-item {
+    text-align: center;
+    padding: 20px 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 18px;
+    transition: transform 0.2s, border-color 0.2s;
+    cursor: default;
+  }
+  .result-item:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.14); }
+
+  .result-icon { font-size: 26px; margin-bottom: 10px; }
+  .result-val {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 800; line-height: 1;
+    margin-bottom: 6px;
+    transition: color 0.3s;
+  }
+  .result-label {
+    font-size: 11px; font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+
+  /* ── FUNNEL ── */
+  .funnel-card {
+    grid-column: 1 / -1;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 32px 36px;
+    backdrop-filter: blur(20px);
+  }
+
+  .funnel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 32px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .funnel-title::before { content: ''; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); }
+
+  .funnel-stages { display: flex; flex-direction: column; gap: 10px; }
+
+  .stage-row {
+    display: grid;
+    grid-template-columns: 160px 1fr 90px;
+    align-items: center; gap: 16px;
+  }
+  @media (max-width: 600px) { .stage-row { grid-template-columns: 100px 1fr 70px; gap: 8px; } }
+
+  .stage-label { font-size: 13px; color: var(--muted); text-align: right; }
+
+  .stage-bar-wrap {
+    height: 36px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px; overflow: hidden;
+    position: relative;
+  }
+  .stage-bar {
+    height: 100%;
+    border-radius: 10px;
+    display: flex; align-items: center; padding-left: 14px;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px; font-weight: 700;
+    color: rgba(0,0,0,0.75);
+    transition: width 0.7s cubic-bezier(0.34,1.56,0.64,1);
+    min-width: 36px; position: relative;
+  }
+  .stage-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px; font-weight: 700;
+    color: #fff; text-align: right;
+  }
+
+  .arrow-down {
+    text-align: center;
+    color: var(--muted); font-size: 18px;
+    padding: 2px 0;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .arrow-down span {
+    font-size: 11px; color: var(--muted); font-weight: 500;
+  }
+
+  /* ── CHANNEL MIX ── */
+  .channels-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px; margin-top: 4px;
+  }
+  @media (max-width: 700px) { .channels-grid { grid-template-columns: 1fr 1fr; } }
+
+  .channel-pill {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px; padding: 18px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .channel-pill:hover { background: rgba(255,255,255,0.07); }
+  .channel-pill.active {
+    background: rgba(200,240,76,0.08);
+    border-color: rgba(200,240,76,0.35);
+  }
+  .channel-pill .ch-icon { font-size: 22px; margin-bottom: 8px; }
+  .channel-pill .ch-name { font-size: 13px; font-weight: 500; color: #fff; margin-bottom: 4px; }
+  .channel-pill .ch-cpl { font-size: 12px; color: var(--muted); }
+  .channel-pill .ch-cpl strong { color: var(--lime); }
+  .ch-check {
+    position: absolute; top: 12px; right: 12px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--lime); color: #0B0C18;
+    font-size: 11px; font-weight: 700;
+    display: none; align-items: center; justify-content: center;
+  }
+  .channel-pill.active .ch-check { display: flex; }
+
+  /* ── INSIGHTS ── */
+  .insights-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  @media (max-width: 700px) { .insights-grid { grid-template-columns: 1fr; } }
+
+  .insight-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px; padding: 16px;
+    font-size: 13px; line-height: 1.6; color: #C0C4DA;
+  }
+  .insight-item .ins-icon {
+    font-size: 20px; flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* ── ROI BAR ── */
+  .roi-section { margin-top: 28px; }
+  .roi-track {
+    height: 12px; background: rgba(255,255,255,0.07);
+    border-radius: 12px; overflow: hidden; margin: 10px 0 6px;
+  }
+  .roi-fill {
+    height: 100%; border-radius: 12px;
+    background: linear-gradient(90deg, var(--lime), var(--cyan));
+    transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .roi-labels {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* ── BUDGET BREAKDOWN ── */
+  .budget-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 14px;
+  }
+  .budget-row:last-child { border-bottom: none; }
+  .budget-dot {
+    display: inline-block; width: 8px; height: 8px;
+    border-radius: 50%; margin-right: 10px; vertical-align: middle;
+  }
+  .budget-row .bval {
+    font-family: 'Syne', sans-serif; font-weight: 600;
+    font-size: 15px;
+  }
+
+  /* ── CTA ── */
+  .cta-strip {
+    background: linear-gradient(135deg, rgba(200,240,76,0.1), rgba(63,236,236,0.1));
+    border: 1px solid rgba(200,240,76,0.2);
+    border-radius: 20px; padding: 28px 32px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    flex-wrap: wrap;
+  }
+  .cta-strip p {
+    font-size: 15px; color: var(--muted); max-width: 500px; line-height: 1.6;
+  }
+  .cta-strip p strong { color: #fff; }
+  .btn-reset {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px;
+    background: linear-gradient(135deg, var(--lime), var(--cyan));
+    color: #0B0C18;
+    border: none; border-radius: 100px;
+    padding: 13px 28px; cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s, transform 0.15s;
+    letter-spacing: 0.04em;
+  }
+  .btn-reset:hover { opacity: 0.88; transform: scale(1.03); }
+  .btn-reset:active { transform: scale(0.97); }
+
+  /* ── ANIMATE IN ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .animate { opacity: 0; animation: fadeUp 0.6s ease forwards; }
+  .animate:nth-child(1) { animation-delay: 0.05s; }
+  .animate:nth-child(2) { animation-delay: 0.12s; }
+  .animate:nth-child(3) { animation-delay: 0.19s; }
+  .animate:nth-child(4) { animation-delay: 0.26s; }
+  .animate:nth-child(5) { animation-delay: 0.33s; }
+  .animate:nth-child(6) { animation-delay: 0.40s; }
+
+  /* ── TOOLTIP ── */
+  [data-tip] { position: relative; }
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute; bottom: calc(100% + 8px); left: 50%;
+    transform: translateX(-50%);
+    background: #1E2030; color: #E8EAF6;
+    font-size: 12px; padding: 6px 10px; border-radius: 8px;
+    white-space: nowrap;
+    border: 1px solid rgba(255,255,255,0.1);
+    pointer-events: none; z-index: 100;
+  }
+
+  /* number pulse */
+  @keyframes numPop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.07); }
+    100% { transform: scale(1); }
+  }
+  .pop { animation: numPop 0.35s ease; }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<div class="shell">
+
+  <!-- HEADER -->
+  <header class="animate">
+    <div class="logo">EduReach<span> ·</span> Planner</div>
+    <div class="badge">Marketing Calculator</div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero animate">
+    <h1>Plan Your<br><em>Student Acquisition</em></h1>
+    <p>Enter your goals below and instantly see the leads, budget, and strategy you need to hit your enrollment targets.</p>
+  </div>
+
+  <!-- RESULTS PANEL -->
+  <div class="results-card animate" id="resultsCard">
+    <div class="results-title">Live Results</div>
+    <div class="results-grid">
+      <div class="result-item" data-tip="Leads needed to hit target">
+        <div class="result-icon">🎯</div>
+        <div class="result-val" id="r-leads" style="color: var(--cyan)">2,000</div>
+        <div class="result-label">Required Leads</div>
+      </div>
+      <div class="result-item" data-tip="Total marketing spend needed">
+        <div class="result-icon">💰</div>
+        <div class="result-val" id="r-budget" style="color: var(--lime)">₹10L</div>
+        <div class="result-label">Total Budget</div>
+      </div>
+      <div class="result-item" data-tip="Cost per enrolled student">
+        <div class="result-icon">🎓</div>
+        <div class="result-val" id="r-sac" style="color: var(--orange)">₹10,000</div>
+        <div class="result-label">Acq. Cost / Student</div>
+      </div>
+      <div class="result-item" data-tip="Return on marketing spend">
+        <div class="result-icon">📈</div>
+        <div class="result-val" id="r-roi" style="color: var(--green)">400%</div>
+        <div class="result-label">Expected ROI</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUTS + CHANNELS -->
+  <div class="main-grid">
+
+    <!-- INPUTS CARD -->
+    <div class="card animate">
+      <div class="card-title">Campaign Inputs</div>
+
+      <div class="input-group">
+        <div class="input-label">
+          Desired Students (Enrollments)
+          <strong id="lbl-students">100</strong>
+        </div>
+        <div class="input-wrap">
+          <span class="input-icon">🎓</span>
+          <input type="number" id="inp-students" value="100" min="1" max="100000">
+          <span class="input-suffix">students</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="sl-students" min="10" max="5000" value="100" step="10">
+          <div class="slider-labels"><span>10</span><span>5,000</span></div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          Conversion Rate (Lead → Enrollment)
+          <strong id="lbl-conv">5%</strong>
+        </div>
+        <div class="input-wrap">
+          <span class="input-icon">⚡</span>
+          <input type="number" id="inp-conv" value="5" min="0.1" max="100" step="0.1">
+          <span class="input-suffix">%</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="sl-conv" min="0.1" max="30" value="5" step="0.1">
+          <div class="slider-labels"><span>0.1%</span><span>30%</span></div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          Cost Per Lead (CPL)
+          <strong id="lbl-cpl">₹500</strong>
+        </div>
+        <div class="input-wrap">
+          <span class="input-icon">₹</span>
+          <input type="number" id="inp-cpl" value="500" min="1">
+          <span class="input-suffix">per lead</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="sl-cpl" min="50" max="5000" value="500" step="50">
+          <div class="slider-labels"><span>₹50</span><span>₹5,000</span></div>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <div class="input-label">
+          Avg. Course / Program Fee
+          <strong id="lbl-fee">₹50,000</strong>
+        </div>
+        <div class="input-wrap">
+          <span class="input-icon">🏫</span>
+          <input type="number" id="inp-fee" value="50000" min="0">
+          <span class="input-suffix">per student</span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="sl-fee" min="1000" max="500000" value="50000" step="1000">
+          <div class="slider-labels"><span>₹1K</span><span>₹5L</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- CHANNELS + BUDGET CARD -->
+    <div class="card animate">
+      <div class="card-title">Marketing Channels</div>
+      <div class="channels-grid" id="channelsGrid">
+        <!-- injected by JS -->
+      </div>
+
+      <div style="margin-top: 28px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 24px;">
+        <div class="card-title" style="margin-bottom: 16px;">Budget Breakdown</div>
+        <div id="budgetBreakdown"></div>
+      </div>
+
+      <!-- ROI -->
+      <div class="roi-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <span style="font-size:13px;color:var(--muted);">ROI Meter</span>
+          <span style="font-size:13px;font-weight:600;color:var(--lime)" id="roiMeterLabel">400%</span>
+        </div>
+        <div class="roi-track">
+          <div class="roi-fill" id="roiFill" style="width:40%"></div>
+        </div>
+        <div class="roi-labels"><span>0%</span><span>1000%+</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUNNEL + INSIGHTS -->
+  <div class="main-grid" style="margin-bottom: 28px;">
+    <div class="card animate" style="grid-column: 1;">
+      <div class="card-title" style="color:var(--muted)">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--orange);display:inline-block;margin-right:8px;"></span>
+        Enrollment Funnel
+      </div>
+      <div class="funnel-stages" id="funnelStages"></div>
+    </div>
+
+    <div class="card animate">
+      <div class="card-title" style="color:var(--muted)">
+        <span style="width:6px;height:6px;border-radius:50%;background:var(--pink);display:inline-block;margin-right:8px;"></span>
+        Insights & Alerts
+      </div>
+      <div class="insights-grid" id="insightsGrid"></div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-strip animate">
+    <p>Your plan is <strong id="ctaText">looking healthy</strong>. Tweak the sliders above to explore scenarios and optimise your enrollment strategy.</p>
+    <button class="btn-reset" onclick="resetAll()">↺ Reset Plan</button>
+  </div>
+
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const channels = [
+  { id: 'google',   icon: '🔍', name: 'Google Ads',    cpl: 800,  active: true  },
+  { id: 'meta',     icon: '📱', name: 'Meta / FB',     cpl: 400,  active: true  },
+  { id: 'youtube',  icon: '▶️',  name: 'YouTube',       cpl: 350,  active: false },
+  { id: 'organic',  icon: '🌿', name: 'Organic / SEO', cpl: 120,  active: true  },
+  { id: 'email',    icon: '📧', name: 'Email Nurture',  cpl: 80,   active: false },
+  { id: 'referral', icon: '🤝', name: 'Referrals',     cpl: 200,  active: false },
+];
+
+function fmt(n) {
+  if (n >= 10000000) return '₹' + (n/10000000).toFixed(1) + 'Cr';
+  if (n >= 100000)   return '₹' + (n/100000).toFixed(1) + 'L';
+  if (n >= 1000)     return '₹' + (n/1000).toFixed(1) + 'K';
+  return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+function fmtN(n) { return Math.ceil(n).toLocaleString('en-IN'); }
+function clamp(v,a,b) { return Math.max(a, Math.min(b, v)); }
+
+// ─── RENDER CHANNELS ────────────────────────────────────────────────────────
+function renderChannels() {
+  const grid = document.getElementById('channelsGrid');
+  grid.innerHTML = channels.map(ch => `
+    <div class="channel-pill ${ch.active ? 'active' : ''}" onclick="toggleChannel('${ch.id}')">
+      <div class="ch-check">✓</div>
+      <div class="ch-icon">${ch.icon}</div>
+      <div class="ch-name">${ch.name}</div>
+      <div class="ch-cpl">CPL: <strong>₹${ch.cpl}</strong></div>
+    </div>`).join('');
+}
+
+function toggleChannel(id) {
+  const ch = channels.find(c => c.id === id);
+  if (ch) { ch.active = !ch.active; renderChannels(); calc(); }
+}
+
+// ─── SYNC SLIDER ↔ INPUT ────────────────────────────────────────────────────
+function syncPair(inputId, sliderId, labelId, formatter) {
+  const inp = document.getElementById(inputId);
+  const sl  = document.getElementById(sliderId);
+  const lbl = document.getElementById(labelId);
+
+  inp.addEventListener('input', () => {
+    sl.value = inp.value;
+    if (lbl) lbl.textContent = formatter(inp.value);
+    calc();
+  });
+  sl.addEventListener('input', () => {
+    inp.value = sl.value;
+    if (lbl) lbl.textContent = formatter(sl.value);
+    calc();
+  });
+}
+
+syncPair('inp-students', 'sl-students', 'lbl-students', v => fmtN(v));
+syncPair('inp-conv',     'sl-conv',     'lbl-conv',     v => (+v).toFixed(1) + '%');
+syncPair('inp-cpl',      'sl-cpl',      'lbl-cpl',      v => fmt(v));
+syncPair('inp-fee',      'sl-fee',      'lbl-fee',      v => fmt(v));
+
+// ─── CALC ────────────────────────────────────────────────────────────────────
+function calc() {
+  const desired  = parseFloat(document.getElementById('inp-students').value) || 100;
+  const convRate = parseFloat(document.getElementById('inp-conv').value) / 100 || 0.05;
+  const cpl      = parseFloat(document.getElementById('inp-cpl').value) || 500;
+  const fee      = parseFloat(document.getElementById('inp-fee').value) || 50000;
+
+  const reqLeads = desired / convRate;
+  const totalBudget = reqLeads * cpl;
+  const sac = totalBudget / desired;
+  const revenue = desired * fee;
+  const roi = totalBudget > 0 ? ((revenue - totalBudget) / totalBudget) * 100 : 0;
+
+  // Results
+  animateVal('r-leads',  fmtN(reqLeads));
+  animateVal('r-budget', fmt(totalBudget));
+  animateVal('r-sac',    fmt(sac));
+  animateVal('r-roi',    Math.round(roi) + '%');
+
+  // ROI meter
+  const roiPct = clamp(roi / 1000 * 100, 0, 100);
+  document.getElementById('roiFill').style.width = roiPct + '%';
+  document.getElementById('roiMeterLabel').textContent = Math.round(roi) + '%';
+
+  // Funnel
+  const prospects = reqLeads * 0.45;   // 45% of leads become warm prospects
+  const apps      = reqLeads * 0.15;   // 15% of leads submit an application
+  // desired (enrolled) is always <= apps, enforced by convRate
+  renderFunnel([
+    { label: 'Total Leads',   val: reqLeads,  pct: 100,                                  color: '#3FECEC' },
+    { label: 'Prospects',     val: prospects, pct: 45,                                   color: '#9B72FF' },
+    { label: 'Applications',  val: apps,      pct: 15,                                   color: '#FF8C42' },
+    { label: 'Enrolled',      val: desired,   pct: clamp(desired/reqLeads*100, 0.5, 14), color: '#C8F04C' },
+  ]);
+
+  // Budget breakdown by active channels
+  renderBudget(totalBudget, reqLeads, cpl);
+
+  // Insights
+  renderInsights(desired, convRate, cpl, fee, sac, roi, reqLeads, totalBudget);
+
+  // CTA text
+  let ctaText = 'looking healthy';
+  if (roi < 0) ctaText = 'running at a <strong style="color:var(--red)">loss</strong> — raise fees or lower CPL';
+  else if (roi < 100) ctaText = 'tight on margins — review your CPL';
+  else if (roi > 500) ctaText = '<strong style="color:var(--lime)">exceptionally strong</strong> 🚀';
+  document.getElementById('ctaText').innerHTML = ctaText;
+}
+
+function animateVal(id, val) {
+  const el = document.getElementById(id);
+  if (el.textContent !== val) {
+    el.textContent = val;
+    el.classList.remove('pop');
+    void el.offsetWidth;
+    el.classList.add('pop');
+  }
+}
+
+// ─── FUNNEL ──────────────────────────────────────────────────────────────────
+function renderFunnel(stages) {
+  const container = document.getElementById('funnelStages');
+  let html = '';
+  stages.forEach((s, i) => {
+    html += `
+      <div class="stage-row">
+        <span class="stage-label">${s.label}</span>
+        <div class="stage-bar-wrap">
+          <div class="stage-bar" style="width:${Math.round(s.pct)}%;background:${s.color}">
+            ${Math.round(s.pct)}%
+          </div>
+        </div>
+        <span class="stage-val">${fmtN(s.val)}</span>
+      </div>`;
+    if (i < stages.length - 1) {
+      const dropPct = ((stages[i].val - stages[i+1].val) / stages[i].val * 100).toFixed(0);
+      html += `<div class="arrow-down">↓ <span>${dropPct}% drop-off</span></div>`;
+    }
+  });
+  container.innerHTML = html;
+}
+
+// ─── BUDGET BREAKDOWN ────────────────────────────────────────────────────────
+function renderBudget(totalBudget, reqLeads, avgCpl) {
+  const active = channels.filter(c => c.active);
+  if (!active.length) {
+    document.getElementById('budgetBreakdown').innerHTML = '<p style="font-size:13px;color:var(--muted);">Select at least one channel above.</p>';
+    return;
+  }
+
+  const totalWeight = active.reduce((s,c) => s + (1/c.cpl), 0);
+  const colors = ['var(--cyan)','var(--violet)','var(--orange)','var(--lime)','var(--pink)','var(--green)'];
+  let html = '';
+  active.forEach((ch, i) => {
+    const w = (1/ch.cpl) / totalWeight;
+    const budget = totalBudget * w;
+    const leads = budget / ch.cpl;
+    html += `<div class="budget-row">
+      <span><span class="budget-dot" style="background:${colors[i % colors.length]}"></span>${ch.icon} ${ch.name}</span>
+      <span class="bval" style="color:${colors[i % colors.length]}">${fmt(budget)}</span>
+    </div>`;
+  });
+  html += `<div class="budget-row" style="border-top:1px solid rgba(255,255,255,0.12);margin-top:4px;padding-top:12px;">
+    <span style="font-weight:600;color:#fff">Total Required</span>
+    <span class="bval" style="color:var(--lime)">${fmt(totalBudget)}</span>
+  </div>`;
+  document.getElementById('budgetBreakdown').innerHTML = html;
+}
+
+// ─── INSIGHTS ────────────────────────────────────────────────────────────────
+function renderInsights(desired, convRate, cpl, fee, sac, roi, reqLeads, totalBudget) {
+  const items = [];
+  const convPct = convRate * 100;
+
+  if (convPct < 3)
+    items.push({ icon: '⚠️', text: 'Conversion rate below 3% — industry average is 5–8%. Improve counselor follow-ups & nurture flows.' });
+  else if (convPct >= 8)
+    items.push({ icon: '✅', text: 'Great conversion rate! You need fewer leads, saving budget. Focus on scaling volume.' });
+  else
+    items.push({ icon: '💡', text: `Conversion at ${convPct.toFixed(1)}% — in the healthy range. A/B test landing pages to improve further.` });
+
+  if (cpl > 1500)
+    items.push({ icon: '🚨', text: 'CPL is high (₹' + cpl.toLocaleString('en-IN') + '). Shift budget toward organic, referral, or email channels to reduce cost.' });
+  else if (cpl < 200)
+    items.push({ icon: '🌟', text: 'Excellent CPL! Very efficient lead generation. Ensure lead quality is high before scaling.' });
+  else
+    items.push({ icon: '📊', text: `CPL at ₹${cpl.toLocaleString('en-IN')} is reasonable. Mix paid and organic for best efficiency.` });
+
+  if (roi < 0)
+    items.push({ icon: '🔴', text: 'Negative ROI — your acquisition costs exceed fee revenue. Raise fees, reduce CPL, or improve conversions.' });
+  else if (roi < 150)
+    items.push({ icon: '🟡', text: 'ROI is low. Consider raising course fees or adding upsell tracks to improve revenue per student.' });
+  else
+    items.push({ icon: '🟢', text: `ROI of ${Math.round(roi)}% is strong. Reinvest surplus into content marketing to lower CPL over time.` });
+
+  if (sac > fee * 0.3)
+    items.push({ icon: '📉', text: 'Acquisition cost > 30% of course fee. Benchmark is under 20%. Optimise channel mix urgently.' });
+  else
+    items.push({ icon: '🎯', text: `SAC is ${((sac/fee)*100).toFixed(0)}% of course fee — well within the healthy 15–25% target range.` });
+
+  document.getElementById('insightsGrid').innerHTML = items.map(it =>
+    `<div class="insight-item"><span class="ins-icon">${it.icon}</span><span>${it.text}</span></div>`
+  ).join('');
+}
+
+// ─── RESET ───────────────────────────────────────────────────────────────────
+function resetAll() {
+  document.getElementById('inp-students').value = 100;
+  document.getElementById('sl-students').value  = 100;
+  document.getElementById('lbl-students').textContent = '100';
+
+  document.getElementById('inp-conv').value = 5;
+  document.getElementById('sl-conv').value  = 5;
+  document.getElementById('lbl-conv').textContent = '5.0%';
+
+  document.getElementById('inp-cpl').value = 500;
+  document.getElementById('sl-cpl').value  = 500;
+  document.getElementById('lbl-cpl').textContent = '₹500';
+
+  document.getElementById('inp-fee').value = 50000;
+  document.getElementById('sl-fee').value  = 50000;
+  document.getElementById('lbl-fee').textContent = '₹50K';
+
+  channels.forEach((c,i) => c.active = [0,1,3].includes(i));
+  renderChannels();
+  calc();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderChannels();
+calc();
+</script>
+</body>
+</html>
